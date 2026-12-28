@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shareable billing period | Bulat Web</title>
+<style>
+:root{color-scheme:light;--ink:#102e36;--muted:#46595e;--line:#c8d3ce;--bg:#f1f4f2;--dark:#0c191c;--accent:#85ced1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:clamp(28px,8vw,90px) 20px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(32px,6vw,54px);max-width:14ch;line-height:1.05;letter-spacing:-.045em;margin:12px 0 16px}
+p{max-width:60ch}
+section{margin:32px 0;border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(20px,5vw,36px)}
+fieldset{margin:0 0 24px;padding:0;border:0;min-width:0}
+legend{font-weight:700;margin-bottom:8px}
+.toggle{display:flex;gap:6px;background:#e8efec;padding:4px;border-radius:10px;width:fit-content;max-width:100%}
+label{cursor:pointer;display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:7px}
+label:has(input:checked){background:var(--dark);color:white}
+input{accent-color:#328486}
+input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #287c80;outline-offset:3px}
+.price{font-size:clamp(40px,7vw,64px);letter-spacing:-.055em;line-height:1;font-weight:700;margin:8px 0}
+.price small{font-size:16px;letter-spacing:0;font-weight:500}
+#total,.muted{font-size:14px;color:var(--muted)}
+.output{overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;padding:12px 14px;background:#e8efec;border-radius:8px}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;font-weight:650;background:var(--dark);color:white;padding:10px 16px;border:0;border-radius:9px;cursor:pointer}
+#feedback{min-height:1.55em}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Bulat Web / Implementation example</p>
+<h1>Share the price you selected.</h1>
+<p>Select a billing period, then reload the page or open the resulting URL in another browser. The billing choice stays in the link.</p>
+<section aria-labelledby="plan">
+<h2 id="plan">Example plan</h2>
+<form>
+<fieldset>
+<legend>Billing period</legend>
+<div class="toggle">
+<label><input type="radio" name="billing" value="monthly" checked>Monthly</label>
+<label><input type="radio" name="billing" value="annual">Annual</label>
+</div>
+</fieldset>
+</form>
+<div aria-live="polite">
+<p class="price"><span id="amount">$12</span> <small>/ month</small></p>
+<p id="total">Billed monthly.</p>
+</div>
+<p class="muted">Share this address:</p>
+<p class="output" id="share-url"></p>
+<button type="button" id="copy">Copy link</button>
+<p id="feedback" role="status" class="muted"></p>
+<p class="muted">Illustrative prices. No checkout or subscription.</p>
+</section>
+<p><a href="https://bulatweb.com/notes/pricing-links-billing-period">Read the study: 50 SaaS pricing pages</a></p>
+</main>
+<script>
+const choices = Array.from(document.querySelectorAll('input[name="billing"]'));
+const readPeriod = () => new URL(location.href).searchParams.get('billing') === 'annual' ? 'annual' : 'monthly';
+const urlFor = period => {
+  const url = new URL(location.href);
+  url.searchParams.set('billing', period);
+  return url;
+};
+function render(period) {
+  const annual = period === 'annual';
+  choices.forEach(input => { input.checked = input.value === period; });
+  document.querySelector('#amount').textContent = annual ? '$10' : '$12';
+  document.querySelector('#total').textContent = annual ? '$120 billed once a year.' : '$12 billed each month.';
+  document.querySelector('#share-url').textContent = urlFor(period).href;
+}
+choices.forEach(input => input.addEventListener('change', () => {
+  if (!input.checked) return;
+  history.pushState(null, '', urlFor(input.value));
+  render(input.value);
+  document.querySelector('#feedback').textContent = '';
+}));
+addEventListener('popstate', () => render(readPeriod()));
+document.querySelector('#copy').addEventListener('click', async () => {
+  const feedback = document.querySelector('#feedback');
+  try {
+    await navigator.clipboard.writeText(urlFor(readPeriod()).href);
+    feedback.textContent = 'Link copied.';
+  } catch {
+    feedback.textContent = 'Copy is unavailable. Select the address above to copy it manually.';
+  }
+});
+render(readPeriod());
+</script>
+</body>
+</html>
