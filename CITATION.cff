@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite the archived Zenodo release."
+title: "Billing period persistence in 50 public SaaS pricing pages: dataset and methodology"
+type: dataset
+authors:
+  - family-names: Absaliamov
+    given-names: Bulat
+    affiliation: Bulat Web
+doi: 10.5281/zenodo.25702793
+version: 1.0.0
+date-released: 2026-12-19
+url: https://zenodo.org/records/25702793
+license: CC-BY-4.0
